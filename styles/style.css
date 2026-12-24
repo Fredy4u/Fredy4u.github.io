@@ -1,65 +1,193 @@
 * {box-sizing:border-box}
-body {
-  margin:0; position:relative; isolation:isolate; min-height:max(100svh,420px);
-  background:#041b46; color:#fff8e7; font:16px Arial,"Microsoft YaHei",sans-serif;
+[hidden] {display:none!important}
+:root {
+  color-scheme:dark;
+  --cream:#fff3d8;
+  --gold:#ffda84;
+  --ink:#130f27;
+  --panel:#211936f5;
+  --rim:#76618e;
+  --edge:clamp(16px,2.4vw,52px);
+  --unit:clamp(38px,3.25vw,58px);
+  --cut:polygon(0 6px,3px 6px,3px 3px,6px 3px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 3px,calc(100% - 3px) 3px,calc(100% - 3px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 3px) calc(100% - 6px),calc(100% - 3px) calc(100% - 3px),calc(100% - 6px) calc(100% - 3px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 3px),3px calc(100% - 3px),3px calc(100% - 6px),0 calc(100% - 6px));
 }
-.scene,#snow {position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:-1}
-.scene {background:url(../images/winter.png) 68% 44% / cover}
-#snow span {position:absolute; top:-6px; aspect-ratio:1; border-radius:50%; background:white; animation:fall linear infinite}
-@keyframes fall {to {transform:translate(-5vw,105vh)}}
-a,button {color:inherit; text-decoration:none; font:inherit; cursor:pointer; padding:0; border:none; background:none}
-svg {width:1em; height:1em; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round}
-header,nav,a,button {display:flex; align-items:center}
-header {justify-content:space-between; padding:clamp(20px,4vh,52px) 6%}
-.logo {gap:11px; font:bold 29px Georgia,serif; letter-spacing:-1px}
-.logo svg {width:34px; height:42px}
-nav {gap:clamp(24px,3vw,58px); font-size:15px; text-shadow:0 1px 5px #001837}
-nav a,nav button {gap:4px; min-height:40px; position:relative; text-shadow:inherit}
-nav a:hover,nav button:hover,[aria-current] {color:#ffda91}
-[aria-current]:after {content:""; position:absolute; inset:auto 15% 0; height:2px; background:currentColor}
-#weather {border:1px solid #ffffff70; background:#09224b88; width:42px; height:42px; border-radius:50%; justify-content:center; font-size:21px}
-#weather[aria-pressed=false] {opacity:.65}
-#weather[aria-pressed=false]:after {content:""; position:absolute; width:65%; height:2px; background:currentColor; transform:rotate(-45deg)}
-main {position:absolute; top:42%; left:29%; transform:translate(-50%,-50%); width:max-content; text-align:center; text-shadow:0 3px 16px #01183f}
-h1 {margin:0; font:normal min(9.3vw,15.2svh)/.94 "Times New Roman",serif; letter-spacing:-.055em}
-em {display:block; position:relative; width:max-content; margin:0 auto .07em; font-size:.94em; color:#ffda93; padding-right:.06em}
-em:before,em:after {content:"✦"; font:normal .26em Georgia,serif; position:absolute; top:46%; left:-32%; text-shadow:0 0 12px #ffbf5977}
-em:after {left:auto; right:-26%; top:17%; font-size:.34em}
-main p {margin:3.5svh 0; padding-left:1em; font-size:clamp(14px,1.24vw,25px); letter-spacing:.16em}
-.letter {margin:auto; justify-content:center; gap:12px; padding:0 30px; height:clamp(47px,6.2svh,64px); border-radius:40px; background:#b82e32; border:1px solid #ffba87; box-shadow:0 5px 18px #030d305c,inset 0 0 0 3px #ab252c; font-size:16px; letter-spacing:.1em; transition:.2s}
-.letter svg {font-size:21px}
-.letter:hover {background:#ce3736; transform:translateY(-2px)}
-dialog {width:min(90%,480px); padding:40px 8%; padding-inline:min(8vw,44px); background:#fff7e6; color:#283348; border:0; border-radius:6px; outline:1px solid #bf964f; outline-offset:-10px}
-dialog::backdrop {background:#001332aa; backdrop-filter:blur(5px)}
-dialog button {position:absolute; top:14px; right:15px; width:38px; height:38px; justify-content:center; font-size:26px}
-dialog p {line-height:1.95}
-dialog small,dialog a,dialog i {color:#a3302f; letter-spacing:.08em}
-dialog i {display:block; text-align:right; font:italic 26px Georgia,serif}
-@media(min-aspect-ratio:2/1) {
-  .scene {background-size:100% 100%}
+body {margin:0; background:#100c21; color:var(--cream); font:16px/1.6 "Microsoft YaHei","PingFang SC",system-ui,sans-serif; overflow:hidden}
+button,a {color:inherit; -webkit-tap-highlight-color:transparent; touch-action:manipulation}
+button {display:flex; align-items:center; justify-content:center; gap:10px; font:inherit; border:none; padding:0; background:none; cursor:pointer}
+button:disabled {opacity:.45; cursor:default}
+button:focus-visible, a:focus-visible,summary:focus-visible {outline:3px solid var(--gold); outline-offset:2px}
+button svg, button span {pointer-events:none}
+svg {width:1.4em; display:block}
+h1,h2,h3 {margin:0}
+h1 {font-size:inherit}
+noscript {position:fixed; inset:44% auto auto 20%; background:var(--ink); padding:1em}
+#viewport {position:fixed; inset:0; overflow:auto hidden; scrollbar-width:none; overscroll-behavior-x:contain; display:flex; align-items:center}
+#viewport::-webkit-scrollbar {display:none}
+#room {
+  position:relative; flex:none; isolation:isolate; overflow:hidden;
+  width:max(100%,146dvh); height:clamp(45vw,100%,64vw);
+  user-select:none; -webkit-user-select:none;
+  container-type:inline-size;
 }
-@media(max-aspect-ratio:6/5) {
-  .scene {top:39%; background-position:88% bottom; mask-image:linear-gradient(transparent,#000 16%)}
-  body {background:linear-gradient(#051b44,#062554)}
-  main {left:50%; top:26%}
-  h1 {font-size:min(17vw,8.8svh)}
-  main p {margin:2.4svh 0; font-size:clamp(13px,3.6vw,18px); letter-spacing:.09em}
-  .letter {height:44px; font-size:14px; padding:0 22px}
+.backdrop,#items,#effects,.target,.glow {position:absolute; inset:0; width:100%; height:100%; pointer-events:none}
+.backdrop {display:block}
+.daylight {opacity:0}
+.lit .daylight {transition:opacity .55s ease}
+.day .daylight {opacity:1}
+#weather {position:absolute; left:28.469%; top:10.096%; width:43.062%; height:35.069%; pointer-events:none; image-rendering:pixelated}
+.season {position:absolute; width:12.55%; height:33.45%; left:20.53%; top:60.35%; filter:drop-shadow(0 5px 4px #1007208c)}
+.season img {position:relative; width:100%; height:100%}
+.season:before {content:""; position:absolute; left:0; right:0; bottom:-1%; height:10%; border-radius:50%; background:#190c2eb5; filter:blur(4px)}
+.season:after {content:""; position:absolute; inset:-9% 20% 71%; border-radius:50%; background:radial-gradient(#fff6957a,transparent 67%); animation:pulse 2s infinite alternate}
+.day .season img {filter:brightness(1.14)}
+#effects i {position:absolute; width:2.8%; aspect-ratio:1; background:radial-gradient(#ffd580c2, #ffa91144 29%,transparent 67%); transform:translate(-50%,-50%); animation:pulse 2.1s infinite alternate}
+#effects i:last-of-type {width:1.1%; background:radial-gradient(#fff4ae 10%,#ff3454b0 22%,transparent 70%); animation-duration:.7s}
+.day #effects i {display:none}
+.sleep {position:absolute; top:37%; left:61%; font:bold 1.3cqw monospace; color:#ffe2b7; text-shadow:1px 2px #211434; animation:sleep 3s steps(10) infinite}
+@keyframes sleep {0%{opacity:0;transform:translate(0,0)} 30%,65%{opacity:1} 100%{opacity:0;transform:translate(-100%,-130%) scale(.7)}}
+@keyframes pulse {from {opacity:.16} to {opacity:1}}
+/* Item outlines use percentages of the same canvas as the backdrop. */
+.target {pointer-events:auto; touch-action:pan-x pinch-zoom; display:block; outline:none!important}
+.glow {opacity:0; background:center/100% 100% no-repeat url(../images/night.webp); filter:brightness(1.43) saturate(1.13); transition:opacity .18s}
+.day .glow {background-image:url(../images/day.webp)}
+#item-letter+.glow {background:none; filter:none}
+#item-letter+.glow:after {content:""; position:absolute; left:20.53%; top:60.35%; width:12.55%; height:33.45%; background:center/100% 100% url(../images/tree.webp); filter:brightness(1.5)}
+.marker {position:absolute; display:grid; place-items:center; transform:translate(-50%,-50%); min-width:38px; height:40px; cursor:pointer; pointer-events:auto; touch-action:pan-x pinch-zoom; -webkit-tap-highlight-color:transparent}
+.spark {
+  width:clamp(16px,1.3cqw,27px); aspect-ratio:1;
+  background:#fff5bf; position:absolute;
+  clip-path:polygon(42% 0,58% 0,58% 24%,70% 24%,70% 37%,82% 37%,82% 44%,100% 44%,100% 56%,82% 56%,82% 63%,70% 63%,70% 76%,58% 76%,58% 100%,42% 100%,42% 76%,30% 76%,30% 63%,18% 63%,18% 56%,0 56%,0 44%,18% 44%,18% 37%,30% 37%,30% 24%,42% 24%);
+  animation:shine 3s steps(6) infinite var(--delay);
 }
-@media(max-width:670px),(max-height:600px) {
-  header {padding:13px 5%}
-  .logo {font-size:22px; gap:6px}
-  .logo svg {width:24px; height:32px}
-  nav {gap:4vw; font-size:13px}
-  nav [aria-current] {display:none}
-  #weather {width:34px; height:34px; min-height:34px; font-size:18px}
+.marker {filter:drop-shadow(0 0 2px #733015) drop-shadow(0 0 5px #ffbc37)}
+@keyframes shine {0%,100%{transform:translateY(2px) scale(.85)}50%{transform:translateY(-3px) scale(1.18);background:#fffef5}}
+.tag,#notice,#bubbles {background:var(--panel); color:var(--cream); border:2px solid #e3be87; box-shadow:0 0 0 3px var(--ink),0 5px 0 2px #10082266; padding:5px 13px; white-space:nowrap; line-height:1.5; font-size:clamp(14px,1.08vw,20px); font-weight:600}
+.tag {display:none; margin-bottom:16px; position:relative}
+.tag:after,#bubbles:after {content:""; position:absolute; top:100%; left:50%; transform:translateX(-50%); border:7px solid transparent; border-top-color:#e3be87}
+#items .object:focus-within .target:focus-visible + .glow {opacity:.94}
+:is(.hints,.object:has(:focus-visible)) .marker {filter:none; z-index:2}
+:is(.hints,.object:has(:focus-visible)) .tag {display:block}
+:is(.hints,.object:has(:focus-visible)) .spark {display:none}
+@media (hover:hover) {
+  .object:has(.target:hover,.marker:hover) .marker {filter:none; z-index:3}
+  .object:has(.target:hover,.marker:hover) .tag {display:block; color:var(--gold)}
+  .object:has(.target:hover,.marker:hover) .spark {display:none}
+  .object:has(.target:hover,.marker:hover) .glow {opacity:.93}
+  .panel:is(button):hover,.panel button:hover,.directory button:hover {color:var(--gold); background-color:#43315a}
+  .brand:hover {transform:translateY(-2px)}
 }
-@media(max-height:650px) {
-  main {top:46%}
-  main p {font-size:12px; margin:14px 0; letter-spacing:.05em}
-  .letter {height:38px; font-size:13px; padding:0 18px}
+.target:active+.glow {opacity:1}
+#bubbles {display:none; position:absolute; top:36%; left:66%; transform:translate(-50%,-100%); pointer-events:none}
+#bubbles.visible {display:flex; align-items:center; gap:10px}
+#bubbles:after {left:calc(50% + var(--tail,0px))}
+#bubbles.visible svg {animation:bob 1s infinite steps(4)}
+#room:has(#bubbles.visible) #item-cat~.marker {display:none}
+/* Overlay chrome */
+header,footer {position:fixed; z-index:4; display:flex; align-items:center; gap:12px; pointer-events:none}
+header {inset:0 0 auto; padding:max(env(safe-area-inset-top),clamp(16px,3.15dvh,42px)) var(--edge) 32px; justify-content:space-between; background:linear-gradient(#08051c7a,transparent)}
+header button,footer button,.time-panel {pointer-events:auto}
+.brand {gap:clamp(10px,1vw,20px); filter:drop-shadow(0 3px 0 #1b1129) drop-shadow(1px 0 0 #1b1129); transition:transform .15s}
+.brand img {width:clamp(42px,3.5vw,70px); image-rendering:pixelated}
+#wordmark svg {width:clamp(168px,14.7vw,295px)}
+.tools {display:flex; gap:clamp(8px,.85vw,18px); align-items:center; filter:drop-shadow(0 3px 0 #110a22b0)}
+.panel {background:var(--panel); border:3px solid #100c23; box-shadow:inset 0 0 0 2px var(--rim),inset 0 -5px #35264c; clip-path:var(--cut)}
+.panel:focus-visible {box-shadow:inset 0 0 0 3px var(--gold)}
+.square {width:var(--unit); height:var(--unit)}
+.square svg {width:52%}
+.time-panel {display:flex; align-items:center; height:var(--unit); padding:2px}
+.time-panel button {height:100%; padding:0 clamp(9px,.9vw,16px); font-size:clamp(14px,1vw,19px); gap:.64em; font-weight:bold; letter-spacing:.05em}
+#cycle:after {content:""; height:54%; width:2px; margin:0 calc(-.9vw - 1px) 0 .25em; background:var(--rim)}
+#clock svg {width:clamp(62px,4.9vw,95px)}
+.time-panel svg {width:clamp(22px,1.6vw,32px)}
+footer {inset:auto 0 0; justify-content:center; padding:40px 10px max(env(safe-area-inset-bottom),3.5dvh); background:linear-gradient(transparent,#0f071ed9)}
+#hints {padding:10px 21px 12px; letter-spacing:.08em; font-size:clamp(14px,1.04vw,21px); gap:14px; font-weight:500; text-shadow:0 2px #110823}
+#hints svg {width:1.75em}
+.caret {width:12px; height:8px; background:var(--gold); clip-path:polygon(0 0,100% 0,100% 33%,78% 33%,78% 66%,58% 66%,58% 100%,42% 100%,42% 66%,22% 66%,22% 33%,0 33%); animation:bob 1.1s infinite steps(3)}
+[aria-pressed=true] .caret {rotate:180deg}
+@keyframes bob {50% {transform:translateY(3px)}}
+#notice {position:fixed; top:13%; left:50%; transform:translate(-50%,-12px); opacity:0; pointer-events:none; transition:.2s; z-index:5}
+#notice.visible {opacity:1; transform:translate(-50%,0)}
+/* Interior pages */
+dialog.panel {width:min(90vw,510px); padding:6px; max-height:86dvh; color:var(--cream); background:#211933; --rim:#c19dca; overflow:hidden}
+dialog[open] {display:flex; flex-direction:column; animation:appear .18s ease-out}
+@keyframes appear {from {transform:translateY(10px);opacity:.25}}
+dialog::backdrop {background:#08051ba8; backdrop-filter:blur(4px)}
+.bar {display:flex; align-items:center; gap:10px; padding:8px 12px 8px 20px; background:#38284e; border-bottom:3px solid #171028}
+.bar button {height:36px; width:36px}
+.bar button:focus-visible {outline-offset:-1px}
+.bar h2 {font-size:18px; letter-spacing:.11em; margin-right:auto}
+#content {overflow:auto; padding:clamp(18px,4vw,28px); font-size:15px; color:#e9deee; line-height:1.88; overscroll-behavior:contain; scrollbar-color:#806485 transparent}
+#content> :last-child {margin-bottom:0}
+h3 {color:var(--gold); font-size:21px}
+#content small {color:#b9aed5; font-size:13px; letter-spacing:.04em; font-weight:400}
+#content a {text-decoration:none; color:var(--gold)}
+#content a:hover,summary:hover {color:white}
+.github {display:block; font:bold 16px/1.6 monospace; padding-top:12px}
+.directory {display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.directory button {color:var(--cream); background:#36294e; padding:11px 0; clip-path:var(--cut); box-shadow:inset 0 -4px #2a1f3c}
+.directory button:focus-visible {box-shadow:inset 0 0 0 2px var(--gold)}
+.directory svg,.directory img {width:22px; color:#ffcc84}
+.directory button:nth-child(even) svg {color:#87dedd}
+.settings {margin:20px 0 4px}
+.settings button {width:100%; justify-content:space-between; padding:7px 5px; border-top:1px solid #47365e}
+.settings span {color:var(--gold)}
+.settings span:after {content:" ⇄"}
+#content .project {display:block; position:relative; padding:16px 32px 16px 0; color:#e9deee; border-bottom:1px solid #503c63}
+#content .project:first-child {padding-top:0}
+.project strong {display:block; color:var(--gold); font-size:18px}
+.project:after {content:"↗"; position:absolute; right:6px; top:32%; font-size:20px; color:var(--gold)}
+details {margin-top:12px; border-top:1px dashed #624973; padding-top:12px}
+summary {cursor:pointer; color:var(--gold); font-weight:bold; font-size:16px}
+summary small,strong small {margin-left:7px}
+.postcard {display:block; width:100%; margin-bottom:1em}
+.signature {font:bold 18px monospace; color:var(--gold); text-align:right}
+#fretboard {display:grid; grid-template-columns:48px repeat(4,1fr); grid-auto-rows:36px; align-items:center; text-align:center}
+#fretboard span {height:100%; display:grid; place-items:center}
+#fretboard span:not(:first-child) {border-inline-end:2px solid #82708f; background:linear-gradient(transparent 47%,#9986ad 47%,#9986ad 53%,transparent 53%)}
+#fretboard button {width:32px; height:32px; line-height:1; background:#54436d; border-radius:50%; font-weight:bold}
+#fretboard [aria-pressed=true] {color:var(--ink); background:var(--gold)}
+#note {color:var(--gold); text-align:center; font-weight:bold}
+.still * {animation:none!important; transition:none!important}
+@media (max-aspect-ratio:146/100) {
+  #room {height:100%}
 }
-@media(max-height:650px) and (max-aspect-ratio:6/5) {
-  main {top:31%}
-  .scene {top:46%}
+@media (max-aspect-ratio:1/1) {
+  #room {width:min(240vw,142dvh); height:min(88%,164vw); mask-image:linear-gradient(transparent,#000 10%,#000 94%,transparent)}
+  header {background:linear-gradient(#100c21 40%,transparent)}
+  footer {background:linear-gradient(transparent,#100c21 72%)}
+}
+@media (max-width:730px),(max-height:570px) {
+  :root {--unit:36px; --edge:14px}
+  .brand {gap:7px}
+  .brand img {width:33px}
+  #wordmark svg {width:132px}
+  #clock svg {width:50px}
+  .tools {gap:5px}
+  .time-panel button {padding:0 7px; gap:7px}
+  #forecast span {display:none}
+  .time-panel svg {width:19px}
+  #hints {font-size:13px; gap:8px; padding:7px 12px 9px; letter-spacing:.02em}
+  footer {gap:7px; padding-bottom:max(14px,env(safe-area-inset-bottom))}
+  .tag {font-size:12px; padding:4px 7px}
+  .marker {min-width:30px; height:30px}
+}
+@media (max-width:550px) {
+  #full {display:none}
+  .brand img {width:29px}
+  #wordmark svg {width:clamp(92px,30vw,135px)}
+  #bubbles {font-size:13px}
+  #notice {top:17%}
+}
+@media (max-width:365px) {
+  :root {--edge:9px}
+  .brand img {display:none}
+  #hints {padding-inline:8px; gap:5px; font-size:12px}
+  .directory button {gap:5px; font-size:13px}
+}
+@media (max-height:540px) {
+  header {padding-block:8px 14px}
+  footer {padding-block:8px}
+  #hints {font-size:12px; padding-block:4px 6px}
+  .spark {width:13px}
+  .tag {font-size:11px; padding:2px 4px}
 }

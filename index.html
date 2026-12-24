@@ -2,61 +2,153 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#061e48">
-  <title>Fredy4u</title>
-  <link rel="stylesheet" href="styles/style.css">
-  <script defer src="scripts/main.js"></script>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#110d26">
+  <title>Fred's Room · Fredy4u</title>
+  <meta name="description" content="走进 Fred 的像素卧室。窗外是城市的灯火，桌上是代码和随笔，窗台上还有一只猫。">
+  <link rel="icon" href="images/cat.svg" type="image/svg+xml">
+  <link rel="preload" as="image" href="images/night.webp">
+  <link rel="stylesheet" href="styles/style.css?v=room-1">
+  <script defer src="scripts/pixels.js"></script>
+  <script defer src="scripts/room.js"></script>
+  <script defer src="scripts/main.js?v=room-1"></script>
 </head>
 <body>
-  <div class="scene" aria-hidden="true"></div>
-  <div id="snow" aria-hidden="true"></div>
-  <header>
-    <a class="logo" href="./" aria-label="Fredy4u 首页">
-      <svg viewBox="0 0 36 44" aria-hidden="true">
-        <path fill="#ffd385" stroke="none" d="m18 0 1.6 4.4 4.6.1-3.6 3 1.1 4.5L18 9.4 14.3 12l1.1-4.5-3.6-3 4.6-.1Z"/>
-        <path d="m16 13-8 10 6-1-9 9 7-1-10 9q16-4 32 0l-10-9 7 1-9-9 6 1-8-10M18 37v6"/>
-      </svg>Fredy4u
-    </a>
-    <nav aria-label="主导航">
-      <a href="./" aria-current="page">首页</a>
-      <button data-open="about">关于我</button>
-      <a href="https://github.com/Fredy4u" target="_blank" rel="noopener">GitHub
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>
-      </a>
-      <button id="weather" aria-label="飘雪" aria-pressed="true" title="暂停飘雪">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path id="axis" d="M12 1v22M9 4l3 3 3-3M9 20l3-3 3 3"/>
-          <use href="#axis" transform="rotate(60 12 12)"/><use href="#axis" transform="rotate(120 12 12)"/>
-        </svg>
-      </button>
-    </nav>
-  </header>
-  <main>
-    <h1 lang="en"><em>Merry</em> Christmas</h1>
-    <p>圣诞快乐，愿你今夜有雪，也有暖灯。</p>
-    <button class="letter" data-open="card">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>
-      拆开圣诞来信
-    </button>
+  <main id="viewport" aria-label="像素卧室，点击物品探索房间">
+    <div id="room">
+      <img class="backdrop" src="images/night.webp" fetchpriority="high" alt="灯光温暖的小卧室，书桌正对城市夜景，猫睡在窗台上。" draggable="false">
+      <img class="backdrop daylight" src="images/day.webp" fetchpriority="low" alt="" draggable="false">
+      <canvas id="weather" width="720" height="330" aria-hidden="true"></canvas>
+      <div class="season" hidden><img src="images/tree.webp" alt="" draggable="false"></div>
+      <div id="effects" aria-hidden="true"></div>
+      <div id="items"></div>
+      <div id="bubbles" role="status"></div>
+    </div>
   </main>
-  <dialog id="card" aria-labelledby="greeting">
-    <form method="dialog"><button aria-label="关闭">×</button></form>
-    <small>DEC 25　✦　CHRISTMAS POST</small>
-    <h2 id="greeting">给偶然路过的你</h2>
+  <header>
+    <h1><button class="brand" data-open="about" aria-label="Fred's Room · 关于我">
+      <img src="images/cat.svg" alt=""><span id="wordmark">Fred's Room</span>
+    </button></h1>
+    <div class="tools">
+      <div class="panel time-panel">
+        <button id="cycle" aria-label="切换昼夜"><span id="skyIcon"></span><time id="clock"></time></button>
+        <button id="forecast" aria-label="切换天气"></button>
+      </div>
+      <button id="full" class="panel square" aria-label="进入全屏" title="进入全屏" hidden></button>
+      <button id="menu" class="panel square" data-open="directory" aria-label="房间菜单" title="房间菜单" data-icon="menu"></button>
+    </div>
+  </header>
+  <footer>
+    <button id="previous" class="panel square" aria-label="向左看" data-icon="left"></button>
+    <button id="hints" class="panel" aria-pressed="false">
+      <span data-icon="hand"></span><span id="prompt"></span><span class="caret"></span>
+    </button>
+    <button id="next" class="panel square" aria-label="向右看" data-icon="right"></button>
+  </footer>
+  <div id="notice" role="status"></div>
+  <dialog id="modal" class="panel" aria-labelledby="title">
+    <div class="bar">
+      <button class="back" title="返回菜单" aria-label="返回菜单" data-icon="left" hidden></button>
+      <h2 id="title"></h2>
+      <form method="dialog"><button class="close" aria-label="关闭" data-icon="close" autofocus></button></form>
+    </div>
+    <div id="content"></div>
+  </dialog>
+  <noscript>请启用 JavaScript 探索房间，或直接访问 <a href="https://github.com/Fredy4u">Fred 的 GitHub</a>。</noscript>
+
+  <template id="directory">
+    <div class="directory">
+      <button data-open="about"><img src="images/cat.svg" alt="">关于我</button>
+      <button data-open="code"><span data-icon="pc"></span>编程项目</button>
+      <button data-open="music"><span data-icon="note"></span>音乐空间</button>
+      <button data-open="books"><span data-icon="books"></span>阅读记录</button>
+      <button data-open="games"><span data-icon="pad"></span>游戏收藏</button>
+      <button data-open="blog"><span data-icon="book"></span>博客随笔</button>
+    </div>
+    <div class="settings">
+      <button data-action="light">桌上台灯 <span></span></button>
+      <button data-action="window">窗外天气 <span></span></button>
+      <button data-action="holiday">圣诞装饰 <span></span></button>
+      <button data-action="motion">动态效果 <span></span></button>
+    </div>
+    <a class="github" href="https://github.com/Fredy4u" target="_blank" rel="noopener">GitHub · Fredy4u ↗</a>
+  </template>
+  <template id="about">
+    <h3>你好，我是 Fred。</h3>
+    <p>研究生在读。平时写代码，研究医学影像，也喜欢琢磨怎么把 AI 做成日常能用的小工具。</p>
+    <p>离开键盘，我会练一会儿电吉他，或者钻进一款独立游戏的世界。</p>
+    <p>这间小屋是照着一张陪了我很久的电脑壁纸布置的。窗外的天气由你决定，窗台上那位的脾气就不好说了。</p>
+    <a class="github" href="https://github.com/Fredy4u" target="_blank" rel="noopener">GitHub · Fredy4u ↗</a>
+  </template>
+  <template id="code">
+    <a class="project" href="https://github.com/Fredy4u/HexChess" target="_blank" rel="noopener">
+      <strong>HexChess <small>C++</small></strong>在 11 × 11 的棋盘上，让程序用蒙特卡洛树搜索为下一手探路。
+    </a>
+    <a class="project" href="https://github.com/Fredy4u/PDAssist" target="_blank" rel="noopener">
+      <strong>PDAssist <small>FDG-PET</small></strong>帕金森病脑影像研究，从读入图像到探索代谢模式。
+    </a>
+    <a class="project" href="https://github.com/Fredy4u/Fredy4u.github.io" target="_blank" rel="noopener">
+      <strong>Fred's Room <small>HTML · CSS · JS</small></strong>你正在逛的这间卧室。来看看窗外的雪是怎么落下来的。
+    </a>
+    <a class="github" href="https://github.com/Fredy4u?tab=repositories" target="_blank" rel="noopener">全部仓库 ↗</a>
+  </template>
+  <template id="music">
+    <small>电吉他练习室</small>
+    <h3>A 小调布鲁斯音阶</h3>
+    <p>从六弦五品出发。点一下指板上的音，看看还能在哪里找到它。</p>
+    <div id="fretboard" aria-label="吉他标准调弦，第五到第八品"></div>
+    <p id="note" aria-live="polite"></p>
+    <details><summary>练习笔记 · 先找到根音</summary>
+      <p>一弦和六弦都是 E，同一品的音名也就一样。在第 5 品找到这两个 A，再找四弦第 7 品的 A。弹的时候试着从不同位置回到它，听听八度之间的区别。</p>
+    </details>
+  </template>
+  <template id="books">
+    <small>书架上的折角</small>
+    <details open><summary>西方哲学史 <small>伯特兰·罗素</small></summary>
+      <p>读到柏拉图的洞穴时，有个问题比「影子是不是真的」更吸引人。那个走到阳光里的人再回到洞里，眼睛一时适应不了黑暗。留在洞里的人看见他连影子都认不出了，还会相信他吗？</p>
+    </details>
+    <details><summary>禅与摩托车维修艺术 <small>罗伯特·波西格</small></summary>
+      <p>看一辆摩托车，有人先看见线条和颜色，有人想到汽缸和传动。写代码时也会在两种视角间来回切换。比如这扇窗，对访客来说是雨夜，对我来说是雨滴的速度、倾角和一块要绕开的猫耳朵。</p>
+    </details>
+    <details><summary>人类简史 <small>尤瓦尔·赫拉利</small></summary>
+      <p>关于共同想象，最容易随手拿来观察的例子是钱。一张纸能换来一顿饭，依赖于店主相信下一家店也会收下它。这种信任能传递多远？</p>
+    </details>
+  </template>
+  <template id="games">
+    <small>独立游戏选单 · 值得一试</small>
+    <details open><summary>星际拓荒 <small>Outer Wilds</small></summary>
+      <p>开着一艘看起来不怎么结实的飞船，追着好奇心在星球间旅行。最好的出发准备是尽量少看攻略。</p>
+      <a href="https://store.steampowered.com/app/753640/" target="_blank" rel="noopener">Steam ↗</a>
+    </details>
+    <details><summary>蔚蓝 <small>Celeste</small></summary>
+      <p>跳跃、攀爬、冲刺。一座山被分成一屏又一屏的小挑战。失败之后，几乎马上就能再试一次。</p>
+      <a href="https://store.steampowered.com/app/504230/" target="_blank" rel="noopener">Steam ↗</a>
+    </details>
+    <details><summary>Baba Is You <small>解谜</small></summary>
+      <p>如果规则本身也是能被推动的物块，碰到墙时就多了一个选择。可以想办法绕过去，也可以试试改写「墙」的定义。</p>
+      <a href="https://store.steampowered.com/app/736260/" target="_blank" rel="noopener">Steam ↗</a>
+    </details>
+  </template>
+  <template id="blog">
+    <small>桌上的笔记本</small>
+    <details open><summary>把一张壁纸变成一间房</summary>
+      <p>那张壁纸用了很久。床在左边，吉他靠在右边，窗下是一张长得有点奢侈的书桌。每次关掉最后一个窗口，桌子上那盏灯就在那里等我。</p>
+      <p>后来想，既然是我的主页，为什么不直接请人来这里坐坐？比起一行写着「阅读」的导航，我更想让人伸手去够书架上的书。</p>
+      <p>于是有了现在这间房。还加了一只猫。它暂时没有别的工作。</p>
+    </details>
+    <details><summary>棋盘上，一步棋值多少次尝试？</summary>
+      <p>Hex 的规则很短。把自己的两条边连起来就赢了。麻烦在于，刚开局就有上百个空位，想把每条路都算到底，很快就会用光时间。</p>
+      <p>给程序有限的时间，让它反复试下去。已经表现很好的位置值得多试，还没怎么走过的位置也要留点机会。写这个 Bot 时最有意思的部分，就是让它在这两件事之间做选择。</p>
+      <a href="https://github.com/Fredy4u/HexChess" target="_blank" rel="noopener">去看棋盘背后的代码 ↗</a>
+    </details>
+  </template>
+  <template id="letter">
+    <img class="postcard" src="images/winter.png" alt="雪夜里的圣诞树与红围巾雪人">
+    <h3>给偶然路过的你</h3>
     <p>你看到树下那个红围巾的雪人了吗？我让它替我等一等，看看今晚谁会来。</p>
     <p>很高兴是你。</p>
     <p>希望这一年里，有件你花了很久去做的小事，终于有了回音。如果还没有，今晚就先把手烤暖，明天再继续。</p>
-    <p>圣诞快乐！</p>
-    <i>Fredy4u</i>
-  </dialog>
-  <dialog id="about" aria-labelledby="hello">
-    <form method="dialog"><button aria-label="关闭">×</button></form>
-    <small>ABOUT ME　✦</small>
-    <h2 id="hello">你好，我是 Fred</h2>
-    <p>研究生在读，平时写代码，研究医学影像，也喜欢琢磨怎么把 AI 做成日常能用的小工具。</p>
-    <p>离开键盘，我会练一会儿电吉他，或者钻进一款独立游戏的世界。这里是我在互联网上的小屋，欢迎来坐坐。</p>
-    <a href="https://github.com/Fredy4u" target="_blank" rel="noopener">去 GitHub 看看 ↗</a>
-  </dialog>
+    <p>圣诞快乐！</p><p class="signature">Fredy4u</p>
+  </template>
 </body>
 </html>
