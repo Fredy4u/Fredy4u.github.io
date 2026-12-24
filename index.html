@@ -4,53 +4,57 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#110d26">
-  <title>Fred's Room · Fredy4u</title>
-  <meta name="description" content="走进 Fred 的像素卧室。窗外是城市的灯火，桌上是代码和随笔，窗台上还有一只猫。">
-  <link rel="icon" href="images/cat.svg" type="image/svg+xml">
-  <link rel="preload" as="image" href="images/night.webp">
-  <link rel="stylesheet" href="styles/style.css?v=room-1">
-  <script defer src="scripts/pixels.js"></script>
-  <script defer src="scripts/room.js"></script>
-  <script defer src="scripts/main.js?v=room-1"></script>
+  <title>Fred’s Room · Fredy4u</title>
+  <meta name="description" content="一间雨夜书房。窗外是城市的灯火，桌上是代码和随笔，窗台上还有一只猫。">
+  <link rel="icon" href="images/sleeping.svg" type="image/svg+xml">
+  <link rel="preload" as="image" href="images/room-source.webp">
+  <link rel="stylesheet" href="styles/style.css?v=studio2">
+  <script defer src="scripts/icons.js"></script>
+  <script defer src="scripts/room.js?v=studio2"></script>
+  <script defer src="scripts/main.js?v=studio2"></script>
 </head>
 <body>
-  <main id="viewport" aria-label="像素卧室，点击物品探索房间">
+  <main id="viewport" aria-label="书房">
     <div id="room">
-      <img class="backdrop" src="images/night.webp" fetchpriority="high" alt="灯光温暖的小卧室，书桌正对城市夜景，猫睡在窗台上。" draggable="false">
-      <img class="backdrop daylight" src="images/day.webp" fetchpriority="low" alt="" draggable="false">
-      <canvas id="weather" width="720" height="330" aria-hidden="true"></canvas>
-      <div class="season" hidden><img src="images/tree.webp" alt="" draggable="false"></div>
-      <div id="effects" aria-hidden="true"></div>
+      <img class="backdrop" src="images/room-source.webp" alt="雨夜的书房" fetchpriority="high" draggable="false">
+      <img class="backdrop dry" src="images/midnight.webp" alt="" fetchpriority="low" draggable="false">
+      <img class="backdrop daylight" src="images/morning.webp" alt="" fetchpriority="low" draggable="false">
+      <canvas id="weather" width="900" height="580" aria-hidden="true"></canvas>
+      <div class="season" hidden><img src="images/fir.webp" alt="" draggable="false"></div>
+      <div id="effects" aria-hidden="true">
+        <div class="steam"><i></i><i></i><i></i></div>
+        <div class="monitor"></div><div class="tv"></div><div class="light"></div>
+      </div>
       <div id="items"></div>
       <div id="bubbles" role="status"></div>
     </div>
   </main>
   <header>
-    <h1><button class="brand" data-open="about" aria-label="Fred's Room · 关于我">
-      <img src="images/cat.svg" alt=""><span id="wordmark">Fred's Room</span>
+    <h1><button class="brand" data-open="about" aria-label="Fred’s Room · 关于我">
+      <img src="images/sleeping.svg" alt=""><span>Fred’s <em>Room</em></span>
     </button></h1>
     <div class="tools">
-      <div class="panel time-panel">
-        <button id="cycle" aria-label="切换昼夜"><span id="skyIcon"></span><time id="clock"></time></button>
+      <div class="climate">
         <button id="forecast" aria-label="切换天气"></button>
+        <button id="cycle" aria-label="切换昼夜"><time id="clock"></time></button>
       </div>
-      <button id="full" class="panel square" aria-label="进入全屏" title="进入全屏" hidden></button>
-      <button id="menu" class="panel square" data-open="directory" aria-label="房间菜单" title="房间菜单" data-icon="menu"></button>
+      <button id="full" class="round" aria-label="进入全屏" hidden></button>
+      <button id="menu" class="round" data-open="directory" aria-label="房间菜单" data-icon="menu"></button>
     </div>
   </header>
   <footer>
-    <button id="previous" class="panel square" aria-label="向左看" data-icon="left"></button>
-    <button id="hints" class="panel" aria-pressed="false">
-      <span data-icon="hand"></span><span id="prompt"></span><span class="caret"></span>
-    </button>
-    <button id="next" class="panel square" aria-label="向右看" data-icon="right"></button>
+    <a class="profile" href="https://github.com/Fredy4u" target="_blank" rel="noopener" aria-label="GitHub · Fredy4u"><span data-icon="github"></span><span>GitHub</span><span data-icon="external"></span></a>
+    <div class="explore">
+      <button id="previous" class="round" aria-label="向左看" data-icon="left"></button>
+      <button id="next" class="round" aria-label="向右看" data-icon="right"></button>
+    </div>
   </footer>
   <div id="notice" role="status"></div>
-  <dialog id="modal" class="panel" aria-labelledby="title">
+  <dialog id="modal" aria-labelledby="title">
     <div class="bar">
-      <button class="back" title="返回菜单" aria-label="返回菜单" data-icon="left" hidden></button>
-      <h2 id="title"></h2>
-      <form method="dialog"><button class="close" aria-label="关闭" data-icon="close" autofocus></button></form>
+      <button class="back round" aria-label="返回菜单" data-icon="left" hidden></button>
+      <div class="heading"><div id="subtitle"></div><h2 id="title"></h2></div>
+      <form method="dialog"><button class="close round" aria-label="关闭" data-icon="close" autofocus></button></form>
     </div>
     <div id="content"></div>
   </dialog>
@@ -58,7 +62,7 @@
 
   <template id="directory">
     <div class="directory">
-      <button data-open="about"><img src="images/cat.svg" alt="">关于我</button>
+      <button data-open="about"><img src="images/sleeping.svg" alt="">关于我</button>
       <button data-open="code"><span data-icon="pc"></span>编程项目</button>
       <button data-open="music"><span data-icon="note"></span>音乐空间</button>
       <button data-open="books"><span data-icon="books"></span>阅读记录</button>
@@ -66,7 +70,7 @@
       <button data-open="blog"><span data-icon="book"></span>博客随笔</button>
     </div>
     <div class="settings">
-      <button data-action="light">桌上台灯 <span></span></button>
+      <button data-action="light">昼夜 <span></span></button>
       <button data-action="window">窗外天气 <span></span></button>
       <button data-action="holiday">圣诞装饰 <span></span></button>
       <button data-action="motion">动态效果 <span></span></button>
@@ -77,7 +81,7 @@
     <h3>你好，我是 Fred。</h3>
     <p>研究生在读。平时写代码，研究医学影像，也喜欢琢磨怎么把 AI 做成日常能用的小工具。</p>
     <p>离开键盘，我会练一会儿电吉他，或者钻进一款独立游戏的世界。</p>
-    <p>这间小屋是照着一张陪了我很久的电脑壁纸布置的。窗外的天气由你决定，窗台上那位的脾气就不好说了。</p>
+    <p>这间书房的灵感来自一张陪了我很久的电脑壁纸。窗外的天气由你决定，窗台上那位的脾气就不好说了。</p>
     <a class="github" href="https://github.com/Fredy4u" target="_blank" rel="noopener">GitHub · Fredy4u ↗</a>
   </template>
   <template id="code">
@@ -88,7 +92,7 @@
       <strong>PDAssist <small>FDG-PET</small></strong>帕金森病脑影像研究，从读入图像到探索代谢模式。
     </a>
     <a class="project" href="https://github.com/Fredy4u/Fredy4u.github.io" target="_blank" rel="noopener">
-      <strong>Fred's Room <small>HTML · CSS · JS</small></strong>你正在逛的这间卧室。来看看窗外的雪是怎么落下来的。
+      <strong>Fred’s Room <small>HTML · CSS · JS</small></strong>你正在逛的这间卧室。试试把雨夜切换到清晨。
     </a>
     <a class="github" href="https://github.com/Fredy4u?tab=repositories" target="_blank" rel="noopener">全部仓库 ↗</a>
   </template>

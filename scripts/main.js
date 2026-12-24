@@ -1,5 +1,5 @@
 const now = new Date();
-const holiday = now.getMonth()===11 && now.getDate()>=24 && now.getDate()<=26;
+const holiday = now.getMonth()===11 && now.getDate()===25;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const state = {day:false, weather:holiday?'snow':'rain', holiday, motion:!reduced.matches};
 const forecasts = {rain:'小雨', snow:'小雪', clear:'晴朗'};
@@ -12,16 +12,15 @@ const titles = {
 const faces = ['呼噜呼噜……','再睡五分钟。','喵！','尾巴是禁止触摸区。','好吧，你可以坐在这里。'];
 let pats = 0, noticeTimer, catTimer;
 buildRoom();
-addEffects();
-pixels.fill(document);
-$('#wordmark').innerHTML = pixels.label("Fred's Room");
+icons.fill(document);
+
 
 function tick() {
   const time = new Date().toTimeString().slice(0,5);
   if ($('#clock').dateTime !== time) {
     $('#clock').dateTime = time;
     $('#clock').setAttribute('aria-label',time);
-    $('#clock').innerHTML = pixels.label(time);
+    $('#clock').textContent = time;
   }
 }
 tick();
@@ -40,12 +39,11 @@ function updateRoom() {
   document.body.classList.toggle('day',day);
   document.body.classList.toggle('still',!motion);
   $('.backdrop').alt = day?'阳光照进了书房，猫睡在窗台上。':'灯光温暖的小卧室，书桌正对城市夜景，猫睡在窗台上。';
-  $('.season').hidden = $('#item-letter').parentElement.hidden = !holiday;
-  $('#skyIcon').innerHTML = pixels.icon(day?'day':'night');
-  $('#cycle').title = day?'切换到夜晚':'切换到白天';
-  $('#forecast').innerHTML = pixels.icon(weather)+'<span>'+forecasts[weather]+'</span>';
-  $('#forecast').title = '切换天气 · 当前'+forecasts[weather];
-  $('#forecast').setAttribute('aria-label',$('#forecast').title);
+  $('.season').hidden = $('#item-letter').hidden = !holiday;
+  document.body.classList.toggle('dry-night',weather!=='rain');
+  $('#cycle').setAttribute('aria-label',day?'切换到夜晚':'切换到白天');
+  $('#forecast').innerHTML = icons.icon(day && weather==='clear'?'day':weather)+'<span>'+forecasts[weather]+'</span>';
+  $('#forecast').setAttribute('aria-label','切换天气 · 当前'+forecasts[weather]);
   renderWeather(weather,day,motion);
   const values = {light:day?'白天':'夜晚',window:forecasts[weather],holiday:holiday?'开启':'关闭',motion:motion?'开启':'关闭'};
   for (const node of document.querySelectorAll('.settings button')) node.querySelector('span').textContent=values[node.dataset.action];
@@ -56,7 +54,7 @@ reduced.addEventListener('change',()=>{state.motion=!reduced.matches;updateRoom(
 function petCat() {
   clearTimeout(catTimer);
   const bubble = $('#bubbles');
-  bubble.innerHTML = pixels.icon('heart')+faces[pats++ % faces.length];
+  bubble.innerHTML = icons.icon('heart')+faces[pats++ % faces.length];
   bubble.classList.add('visible');
   positionBubble();
   catTimer=setTimeout(()=>bubble.classList.remove('visible'),2300);
@@ -65,7 +63,7 @@ function petCat() {
 function positionBubble() {
   const bubble = $('#bubbles');
   if (!bubble.classList.contains('visible')) return;
-  const catX = room.clientWidth * 0.66;
+  const catX = room.clientWidth * 0.625;
   const margin = bubble.offsetWidth / 2 + 10;
   const x = Math.min(viewport.scrollLeft + viewport.clientWidth - margin,
     Math.max(viewport.scrollLeft + margin, catX));
@@ -80,7 +78,6 @@ function interact(id) {
   if (id==='cat') return petCat();
   if (id==='window') state.weather = {rain:'snow',snow:'clear',clear:'rain'}[state.weather];
   if (id==='light') {
-    room.classList.add('lit');
     state.day = !state.day;
   }
   if (id==='holiday') {
@@ -89,7 +86,6 @@ function interact(id) {
   }
   if (id==='motion') state.motion = !state.motion;
   updateRoom();
-  if (!modal.open) showNotice(id==='window'?'窗外 · '+forecasts[state.weather]:(state.day?'早安，阳光。':'晚安，城市。'));
 }
 
 function fretboard() {
@@ -119,11 +115,14 @@ function fretboard() {
 
 function openPage(id) {
   const back = modal.open && id!=='directory';
+  const subtitles={about:'Portrait',code:'Projects',music:'Music',books:'Bookshelf',games:'Arcade',blog:'Journal',letter:'December',directory:'Fred’s Room'};
+  $('#subtitle').textContent=subtitles[id];
   $('#title').textContent = titles[id];
+  modal.dataset.page=id;
   $('.back').hidden = !back;
   const content = $('#content');
   content.replaceChildren($('#'+id).content.cloneNode(true));
-  pixels.fill(content);
+  icons.fill(content);
   if (id==='directory') updateRoom();
   if (id==='music') fretboard();
   if (!modal.open) modal.showModal();
@@ -143,24 +142,22 @@ document.addEventListener('click', e=>{
 $('#cycle').onclick=()=>interact('light');
 $('#forecast').onclick=()=>interact('window');
 
-function updatePrompt() {
-  const on = room.classList.contains('hints');
-  $('#hints').setAttribute('aria-pressed',String(on));
-  $('#prompt').textContent=on?'收起物品名称':(viewport.scrollWidth>viewport.clientWidth+2?'左右滑动，点此查看提示':'点击房间里的物品，开始探索');
-}
-$('#hints').onclick=()=>{room.classList.toggle('hints');updatePrompt()};
 const left = $('#previous'), right = $('#next');
 function arrowState() {
-  left.disabled = viewport.scrollLeft<2;
-  right.disabled = viewport.scrollWidth-viewport.scrollLeft-viewport.clientWidth<2;
+  const width=viewport.clientWidth, offset=viewport.scrollLeft;
+  left.disabled = offset<2;
+  right.disabled = viewport.scrollWidth-offset-width<2;
   positionBubble();
 }
+let lastWidth;
 function fit() {
   const range = viewport.scrollWidth-viewport.clientWidth;
-  viewport.scrollLeft = range/2;
+  if (lastWidth!==viewport.clientWidth) {
+    viewport.scrollLeft = range/2 - (viewport.clientWidth<600 ? room.clientWidth*.015 : 0);
+    lastWidth=viewport.clientWidth;
+  }
   left.hidden = right.hidden = range<=2;
   arrowState();
-  updatePrompt();
 }
 function pan(sign) {
   viewport.scrollBy({left:sign*viewport.clientWidth*0.68,behavior:state.motion?'smooth':'instant'});
@@ -174,9 +171,8 @@ fit();
 const fullscreen = $('#full');
 function fullIcon() {
   const active=!!document.fullscreenElement;
-  fullscreen.innerHTML = pixels.icon(active?'exit':'full');
-  fullscreen.title = active?'退出全屏':'进入全屏';
-  fullscreen.setAttribute('aria-label',fullscreen.title);
+  fullscreen.innerHTML = icons.icon(active?'exit':'full');
+  fullscreen.setAttribute('aria-label',active?'退出全屏':'进入全屏');
 }
 fullscreen.hidden=!document.fullscreenEnabled;
 fullIcon();
@@ -193,5 +189,4 @@ document.addEventListener('keydown',e=>{
     e.preventDefault();
     pan(e.key==='ArrowLeft'?-1:1);
   }
-  if (e.key==='?' || e.key==='h' || (e.key==='Escape' && room.classList.contains('hints'))) $('#hints').click();
 });
