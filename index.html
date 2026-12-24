@@ -5,27 +5,47 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#110d26">
   <title>Fred’s Room · Fredy4u</title>
-  <meta name="description" content="一间雨夜书房。窗外是城市的灯火，桌上是代码和随笔，窗台上还有一只猫。">
+  <meta name="description" content="Fred 的卧室。老电脑上亮着几行代码，狸花猫在地球仪旁侧身熟睡，吉他靠在书桌边。">
   <link rel="icon" href="images/sleeping.svg" type="image/svg+xml">
-  <link rel="preload" as="image" href="images/room-source.webp">
-  <link rel="stylesheet" href="styles/style.css?v=studio2">
+  <link rel="preload" as="image" href="images/room-4k.webp?v=tabby">
+  <link rel="stylesheet" href="styles/style.css?v=studio4">
   <script defer src="scripts/icons.js"></script>
-  <script defer src="scripts/room.js?v=studio2"></script>
-  <script defer src="scripts/main.js?v=studio2"></script>
+  <script defer src="scripts/room.js?v=studio6"></script>
+  <script defer src="scripts/main.js?v=studio6"></script>
 </head>
 <body>
   <main id="viewport" aria-label="书房">
     <div id="room">
-      <img class="backdrop" src="images/room-source.webp" alt="雨夜的书房" fetchpriority="high" draggable="false">
-      <img class="backdrop dry" src="images/midnight.webp" alt="" fetchpriority="low" draggable="false">
-      <img class="backdrop daylight" src="images/morning.webp" alt="" fetchpriority="low" draggable="false">
-      <canvas id="weather" width="900" height="580" aria-hidden="true"></canvas>
-      <div class="season" hidden><img src="images/fir.webp" alt="" draggable="false"></div>
-      <div id="effects" aria-hidden="true">
-        <div class="steam"><i></i><i></i><i></i></div>
-        <div class="monitor"></div><div class="tv"></div><div class="light"></div>
+      <img class="backdrop" src="images/room-4k.webp?v=tabby" alt="窗下的老电脑上亮着代码。地球仪和地毯之间，狸花猫枕着一只白爪睡着了。" fetchpriority="high" draggable="false">
+      <img class="tabby" src="images/room/tabby-night.webp?v=stretch" fetchpriority="high"
+           srcset="images/room/tabby-night-224.webp?v=stretch 224w, images/room/tabby-night-384.webp?v=stretch 384w, images/room/tabby-night-672.webp?v=stretch 672w, images/room/tabby-night.webp?v=stretch 1120w"
+           sizes="(max-aspect-ratio: 1/1) min(35.625vw, 22.23dvh), 22.23dvh" alt="" draggable="false">
+      <div class="daylight" aria-hidden="true">
+        <img class="backdrop" src="images/room-daylight.webp" alt="" fetchpriority="low" draggable="false">
+        <img class="tabby" src="images/room/tabby-day.webp?v=stretch"
+             srcset="images/room/tabby-day-224.webp?v=stretch 224w, images/room/tabby-day-384.webp?v=stretch 384w, images/room/tabby-day-672.webp?v=stretch 672w, images/room/tabby-day.webp?v=stretch 1120w"
+             sizes="(max-aspect-ratio: 1/1) min(35.625vw, 22.23dvh), 22.23dvh" alt="" fetchpriority="low" draggable="false">
+        <div class="overcast">
+          <img class="backdrop" src="images/room-overcast.webp" alt="" fetchpriority="low" draggable="false">
+          <img class="tabby" src="images/room/tabby-cloud.webp?v=stretch"
+               srcset="images/room/tabby-cloud-224.webp?v=stretch 224w, images/room/tabby-cloud-384.webp?v=stretch 384w, images/room/tabby-cloud-672.webp?v=stretch 672w, images/room/tabby-cloud.webp?v=stretch 1120w"
+               sizes="(max-aspect-ratio: 1/1) min(35.625vw, 22.23dvh), 22.23dvh" alt="" fetchpriority="low" draggable="false">
+        </div>
+        <img class="desktop" src="images/room/desktop-day.webp" alt="" draggable="false">
       </div>
+      <div id="television" aria-hidden="true" hidden>
+        <img class="low-key" src="images/tv/po.webp?v=still" alt="功夫熊猫 · 阿宝和盖世五侠的木偶" hidden>
+        <img src="images/tv/reze.webp?v=night-sky" alt="电锯人：蕾塞篇" hidden>
+        <img src="images/tv/jojo.webp" alt="JOJO 的奇妙冒险 · 空条承太郎" hidden>
+        <img class="high-key" src="images/tv/frieren-petals.webp" alt="葬送的芙莉莲 · 花瓣雨中的微笑" hidden>
+        <img src="images/tv/charlotte.webp" alt="夏洛特 · 友利奈绪" hidden>
+        <img src="images/tv/wind.webp?v=haiji" alt="强风吹拂 · 清濑灰二" hidden>
+        <img class="high-key" src="images/tv/lucy.webp?v=still" alt="赛博朋克：边缘行者 · Lucy" hidden>
+        <img class="high-key" src="images/tv/ryo-grass.webp?v=still" alt="孤独摇滚 · 山田凉吃草" hidden>
+      </div>
+      <canvas id="weather" aria-hidden="true"></canvas>
       <div id="items"></div>
+      <button class="season" data-action="letter" aria-label="圣诞来信" hidden><img src="images/fir.webp" alt="" loading="lazy" draggable="false"></button>
       <div id="bubbles" role="status"></div>
     </div>
   </main>
@@ -81,7 +101,7 @@
     <h3>你好，我是 Fred。</h3>
     <p>研究生在读。平时写代码，研究医学影像，也喜欢琢磨怎么把 AI 做成日常能用的小工具。</p>
     <p>离开键盘，我会练一会儿电吉他，或者钻进一款独立游戏的世界。</p>
-    <p>这间书房的灵感来自一张陪了我很久的电脑壁纸。窗外的天气由你决定，窗台上那位的脾气就不好说了。</p>
+    <p>这间卧室就是那张陪了我很久的电脑壁纸。窗外的天气由你决定，地球仪旁边那位的脾气就不好说了。</p>
     <a class="github" href="https://github.com/Fredy4u" target="_blank" rel="noopener">GitHub · Fredy4u ↗</a>
   </template>
   <template id="code">
@@ -112,26 +132,48 @@
       <p>读到柏拉图的洞穴时，有个问题比「影子是不是真的」更吸引人。那个走到阳光里的人再回到洞里，眼睛一时适应不了黑暗。留在洞里的人看见他连影子都认不出了，还会相信他吗？</p>
     </details>
     <details><summary>禅与摩托车维修艺术 <small>罗伯特·波西格</small></summary>
-      <p>看一辆摩托车，有人先看见线条和颜色，有人想到汽缸和传动。写代码时也会在两种视角间来回切换。比如这扇窗，对访客来说是雨夜，对我来说是雨滴的速度、倾角和一块要绕开的猫耳朵。</p>
+      <p>看一辆摩托车，有人先看见线条和颜色，有人想到汽缸和传动。写代码时也会在两种视角间来回切换。比如这扇窗，对访客来说是雨夜，对我来说是雨滴的速度、倾角和一道道要绕开的窗框。</p>
     </details>
     <details><summary>人类简史 <small>尤瓦尔·赫拉利</small></summary>
       <p>关于共同想象，最容易随手拿来观察的例子是钱。一张纸能换来一顿饭，依赖于店主相信下一家店也会收下它。这种信任能传递多远？</p>
     </details>
   </template>
   <template id="games">
-    <small>独立游戏选单 · 值得一试</small>
-    <details open><summary>星际拓荒 <small>Outer Wilds</small></summary>
-      <p>开着一艘看起来不怎么结实的飞船，追着好奇心在星球间旅行。最好的出发准备是尽量少看攻略。</p>
-      <a href="https://store.steampowered.com/app/753640/" target="_blank" rel="noopener">Steam ↗</a>
-    </details>
-    <details><summary>蔚蓝 <small>Celeste</small></summary>
-      <p>跳跃、攀爬、冲刺。一座山被分成一屏又一屏的小挑战。失败之后，几乎马上就能再试一次。</p>
-      <a href="https://store.steampowered.com/app/504230/" target="_blank" rel="noopener">Steam ↗</a>
-    </details>
-    <details><summary>Baba Is You <small>解谜</small></summary>
-      <p>如果规则本身也是能被推动的物块，碰到墙时就多了一个选择。可以想办法绕过去，也可以试试改写「墙」的定义。</p>
-      <a href="https://store.steampowered.com/app/736260/" target="_blank" rel="noopener">Steam ↗</a>
-    </details>
+    <div class="game-picker" role="group" aria-label="选择游戏">
+      <button aria-controls="silksong" aria-pressed="true">丝之歌</button>
+      <button aria-controls="mewgenics" aria-pressed="false">喵喵的结合</button>
+      <button aria-controls="cairn" aria-pressed="false">孤山独影</button>
+    </div>
+    <article class="game-panel" id="silksong">
+      <img src="images/games/silksong.webp" width="625" height="836" alt="大黄蜂的手办风格渲染图。她手持长针，红色披风下是长满苔藓的拱门。">
+      <div>
+        <small>Hollow Knight: Silksong</small>
+        <h3>空洞骑士：丝之歌</h3>
+        <p>一根针，一缕丝。大黄蜂被掳到陌生的虫之王国，从长满苔藓的洞窟一路向上，寻找云端的圣堡。</p>
+        <p>长针还可以用来赶路。朝斜下方刺中敌人，借力弹起，落上刚才够不到的平台。打赢一场架，顺手也找到了一条新路。</p>
+        <a href="https://store.steampowered.com/app/1030300/" target="_blank" rel="noopener">在 Steam 查看 ↗</a>
+      </div>
+    </article>
+    <article class="game-panel" id="mewgenics" hidden>
+      <img src="images/games/mewgenics.webp?v=resin" width="625" height="836" alt="喵喵的结合双猫手办。灰猫的前爪搭在白猫背上，两只猫立在圆形木台上。">
+      <div>
+        <small>Mewgenics</small>
+        <h3>喵喵的结合</h3>
+        <p>家里挤满了脾气各异的猫。给它们戴上职业项圈，挑出四只去冒险，到了战场上再琢磨谁该站在哪一格。</p>
+        <p>这一回合把敌人推到哪里，决定了下一只猫能不能一招收场。冒险结束，幸存的猫回到家，它们的后代又会继承哪些稀奇古怪的本事？</p>
+        <a href="https://store.steampowered.com/app/686060/" target="_blank" rel="noopener">在 Steam 查看 ↗</a>
+      </div>
+    </article>
+    <article class="game-panel" id="cairn" hidden>
+      <img src="images/games/cairn.webp" width="625" height="836" alt="登山者艾瓦的手办风格渲染图。她背着绳索，在一块陡峭的岩石上寻找下一个支点。">
+      <div>
+        <small>Cairn</small>
+        <h3>孤山独影</h3>
+        <p>登山者艾瓦想做第一个登上神之山的人。站在岩壁下，你可以自己选一条路线，亲手安排她每一次落脚和伸手。</p>
+        <p>左手已经开始发抖，右脚却还没踩实。是再探一下上面的裂缝，还是退回去歇一会儿？有时，整座山都浓缩在这几厘米里。</p>
+        <a href="https://store.steampowered.com/app/1588550/" target="_blank" rel="noopener">在 Steam 查看 ↗</a>
+      </div>
+    </article>
   </template>
   <template id="blog">
     <small>桌上的笔记本</small>

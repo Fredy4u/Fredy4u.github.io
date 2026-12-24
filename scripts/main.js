@@ -1,7 +1,6 @@
-const now = new Date();
-const holiday = now.getMonth()===11 && now.getDate()===25;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const state = {day:false, weather:holiday?'snow':'rain', holiday, motion:!reduced.matches};
+// Start with the unfiltered wallpaper, including on Christmas Day.
+const state = {day:false, weather:'clear', holiday:false, motion:!reduced.matches};
 const forecasts = {rain:'小雨', snow:'小雪', clear:'晴朗'};
 const viewport = $('#viewport'), room = $('#room'), modal = $('#modal');
 const renderWeather = createWeather();
@@ -14,6 +13,20 @@ let pats = 0, noticeTimer, catTimer;
 buildRoom();
 icons.fill(document);
 
+const television = $('#television');
+// Channel zero reveals the unlit glass and reflections in the wallpaper.
+const channels = [null, ...television.querySelectorAll('img')];
+let channel = 0;
+function tuneTV(index) {
+  if (channels[channel]) channels[channel].hidden = true;
+  channel = index % channels.length;
+  const current = channels[channel];
+  television.hidden = !current;
+  if (current) current.hidden = false;
+  const action = channel === channels.length-1 ? '关闭电视' : '切换下一张';
+  $('#item-tv button').setAttribute('aria-label',current ? '当前显示《'+current.alt+'》，'+action : '打开电视');
+}
+tuneTV(0);
 
 function tick() {
   const time = new Date().toTimeString().slice(0,5);
@@ -37,10 +50,9 @@ function showNotice(message) {
 function updateRoom() {
   const {day, weather, holiday, motion} = state;
   document.body.classList.toggle('day',day);
+  document.body.classList.toggle('cloudy',weather!=='clear');
   document.body.classList.toggle('still',!motion);
-  $('.backdrop').alt = day?'阳光照进了书房，猫睡在窗台上。':'灯光温暖的小卧室，书桌正对城市夜景，猫睡在窗台上。';
-  $('.season').hidden = $('#item-letter').hidden = !holiday;
-  document.body.classList.toggle('dry-night',weather!=='rain');
+  $('.season').hidden = !holiday;
   $('#cycle').setAttribute('aria-label',day?'切换到夜晚':'切换到白天');
   $('#forecast').innerHTML = icons.icon(day && weather==='clear'?'day':weather)+'<span>'+forecasts[weather]+'</span>';
   $('#forecast').setAttribute('aria-label','切换天气 · 当前'+forecasts[weather]);
@@ -63,7 +75,9 @@ function petCat() {
 function positionBubble() {
   const bubble = $('#bubbles');
   if (!bubble.classList.contains('visible')) return;
-  const catX = room.clientWidth * 0.625;
+  const cat = $('#item-cat button');
+  const catX = cat.offsetLeft + cat.offsetWidth / 2;
+  bubble.style.top = (cat.offsetTop - 10)+'px';
   const margin = bubble.offsetWidth / 2 + 10;
   const x = Math.min(viewport.scrollLeft + viewport.clientWidth - margin,
     Math.max(viewport.scrollLeft + margin, catX));
@@ -76,13 +90,14 @@ function positionBubble() {
 function interact(id) {
   if (titles[id]) return openPage(id);
   if (id==='cat') return petCat();
+  if (id==='tv') return tuneTV(channel+1);
   if (id==='window') state.weather = {rain:'snow',snow:'clear',clear:'rain'}[state.weather];
   if (id==='light') {
     state.day = !state.day;
   }
   if (id==='holiday') {
     state.holiday = !state.holiday;
-    state.weather = state.holiday?'snow':'rain';
+    state.weather = state.holiday?'snow':'clear';
   }
   if (id==='motion') state.motion = !state.motion;
   updateRoom();
@@ -113,6 +128,20 @@ function fretboard() {
   board.querySelector('button').click();
 }
 
+function gameShelf(content) {
+  const choices=content.querySelectorAll('.game-picker button');
+  for (const choice of choices) {
+    choice.onclick=()=>{
+      for (const button of choices) {
+        const active=choice===button;
+        button.setAttribute('aria-pressed',String(active));
+        document.getElementById(button.getAttribute('aria-controls')).hidden=!active;
+      }
+      content.scrollTop=0;
+    };
+  }
+}
+
 function openPage(id) {
   const back = modal.open && id!=='directory';
   const subtitles={about:'Portrait',code:'Projects',music:'Music',books:'Bookshelf',games:'Arcade',blog:'Journal',letter:'December',directory:'Fred’s Room'};
@@ -125,6 +154,7 @@ function openPage(id) {
   icons.fill(content);
   if (id==='directory') updateRoom();
   if (id==='music') fretboard();
+  if (id==='games') gameShelf(content);
   if (!modal.open) modal.showModal();
   else $('.close').focus();
   content.scrollTop=0;
@@ -149,12 +179,14 @@ function arrowState() {
   right.disabled = viewport.scrollWidth-offset-width<2;
   positionBubble();
 }
-let lastWidth;
+let lastRange;
 function fit() {
   const range = viewport.scrollWidth-viewport.clientWidth;
-  if (lastWidth!==viewport.clientWidth) {
-    viewport.scrollLeft = range/2 - (viewport.clientWidth<600 ? room.clientWidth*.015 : 0);
-    lastWidth=viewport.clientWidth;
+  if (lastRange!==range) {
+    // Center the room, but leave space beside the cat's face on narrow phones.
+    const catEdge = $('#item-cat button').offsetLeft - viewport.clientWidth * .08;
+    viewport.scrollLeft = Math.min(range/2,catEdge);
+    lastRange=range;
   }
   left.hidden = right.hidden = range<=2;
   arrowState();

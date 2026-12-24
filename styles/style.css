@@ -22,48 +22,73 @@ h1 {font-size:inherit}
 noscript {position:fixed; inset:44% auto auto 20%; background:#100d13; padding:1em}
 #viewport {position:fixed; inset:0; overflow:auto hidden; scrollbar-width:none; overscroll-behavior-x:contain; display:flex; align-items:center}
 #viewport::-webkit-scrollbar {display:none}
+/* Use the scene's ambient colors only in the margins outside the photograph. */
+@media (min-aspect-ratio:16/9),(max-aspect-ratio:1/1) {
+  #viewport::before {
+    content:""; position:fixed; inset:-32px; pointer-events:none;
+    background:center/cover url(../images/room-4k.webp?v=tabby);
+    filter:blur(28px) brightness(.56); transition:background-image .55s ease;
+  }
+  .day #viewport::before {background-image:url(../images/room-daylight.webp)}
+  .day.cloudy #viewport::before {background-image:url(../images/room-overcast.webp)}
+}
 #room {
-  --art:url(../images/room-source.webp);
   position:relative; flex:none; isolation:isolate; overflow:hidden;
-  width:max(100%,152dvh); height:max(46vw,100%);
+  width:calc(100dvh * 16 / 9); aspect-ratio:16/9; margin-inline:auto;
   user-select:none; -webkit-user-select:none;
 }
-.dry-night #room {--art:url(../images/midnight.webp)}
-.day #room {--art:url(../images/morning.webp)}
-.backdrop,#items,#effects,.glow {position:absolute; inset:0; width:100%; height:100%; pointer-events:none}
-.backdrop {display:block; transition:opacity .9s ease}
-.dry,.daylight {opacity:0}
-.dry-night .dry,.day .daylight {opacity:1}
-#weather {position:absolute; left:37.08134%; top:19.7662%; width:26.91388%; height:30.8183%; pointer-events:none}
-.season {position:absolute; left:65.02%; top:35.25%; width:10.52%; height:25.72%; filter:drop-shadow(0 7px 7px #130b0870)}
+.backdrop,.daylight,.overcast,#items {position:absolute; inset:0; width:100%; height:100%; pointer-events:none}
+/* Small high-resolution details share the wallpaper's coordinates. */
+.tabby,.desktop,#television {position:absolute; pointer-events:none}
+.tabby {left:29.6875%; top:73.61111%; width:12.5%; height:12.5%}
+.desktop {left:44.85646%; top:38.25717%; width:11.96172%; height:15.94049%}
+.cloudy .desktop {filter:brightness(.88) saturate(.86)}
+/* Fade the entire daylight scene together, even when the weather is overcast. */
+.daylight,.overcast {opacity:0; transition:opacity .55s ease}
+.day .daylight,.cloudy .overcast {opacity:1}
+.still #viewport::before {transition:none}
+/* Two exposed pieces of the curved CRT glass, either side of the guitar neck. */
+#television {
+  left:83.515625%; top:43.75%; width:6.953125%; height:8.65741%;
+  overflow:hidden; border-radius:5% / 8%; background:#111226;
+  clip-path:polygon(0 0,43% 0,32.5% 45%,21% 100%,0 100%,0 0,100% 0,100% 100%,31% 100%,42% 45%,51% 28%,58% 0);
+}
+.day #television {
+  clip-path:polygon(0 0,45% 0,34% 45%,22% 100%,0 100%,0 0,100% 0,100% 100%,33% 100%,44% 45%,51% 32%,58% 0);
+}
+#television img {display:block; width:100%; height:100%; opacity:.84}
+/* Match the exposure of film stills and brighter cels on the same CRT. */
+#television .low-key {filter:brightness(1.2) contrast(.96)}
+#television .high-key {filter:brightness(.93) saturate(.88)}
+.day #television img {opacity:.75}
+#television::after {
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(123deg,#accaff42,transparent 39%),
+    repeating-linear-gradient(transparent 0 1.5px,#130e241c 1.5px 2.5px);
+  box-shadow:inset 0 0 .75vw .17vw #050718ba;
+}
+#item-tv .glow {--gain:1.16}
+#weather {position:absolute; pointer-events:none}
+.season {position:absolute; left:63.8%; bottom:44.2%; width:7.2%; aspect-ratio:2/3; filter:drop-shadow(0 7px 7px #130b0870); transition:filter .32s}
 .season img {position:relative; width:100%; height:100%}
 .season:before {content:""; position:absolute; left:21%; right:21%; bottom:-1%; height:7%; border-radius:50%; background:#150b08da; filter:blur(4px)}
 .season:after {content:""; position:absolute; inset:6% 8% 14%; border-radius:50%; background:radial-gradient(#ffb94766,transparent 70%); animation:pulse 2s infinite alternate}
-#effects div {position:absolute}
-.steam {left:40%; top:47%; width:2%; height:8.5%; filter:blur(2px)}
-.steam i {position:absolute; bottom:0; left:30%; width:32%; height:48%; border-radius:50%; border-left:2px solid #fff; opacity:0; animation:steam 4.5s linear infinite}
-.steam i:nth-child(2) {animation-delay:-1.5s; left:48%}
-.steam i:nth-child(3) {animation-delay:-3s; left:54%}
-@keyframes steam {
-  0% {transform:translateY(32%) scale(.5)}
-  25% {transform:translate(-20%,-5%) rotate(-12deg);opacity:.35}
-  66% {transform:translate(30%,-62%) rotate(9deg) scale(1.2);opacity:.22}
-  100% {transform:translate(-35%,-120%) scale(1.7);opacity:0}
-}
-.tv,.monitor {top:52.75%; left:85.35%; width:6.25%; height:10.35%; border-radius:10%; background:#d3b5ff22; box-shadow:0 0 30px #7f87fc54; animation:pulse 3.6s ease-in-out infinite alternate}
-.monitor {top:44.4%; left:45.7%; width:8.1%; height:9.3%; animation-delay:-2.4s; background:#b6c8ff18}
-.light {inset:40% 61% 36% 22%; background:radial-gradient(#ffab4e38,transparent 68%); animation:pulse 3s infinite alternate}
-.day .light {display:none}
 @keyframes pulse {from{opacity:.23} to{opacity:.9}}
 
-/* Each item shares the full image's coordinate system. */
+/* Brighten only the pixels inside the object's silhouette. */
 .target {position:absolute; pointer-events:auto; cursor:pointer; touch-action:pan-x pinch-zoom}
-.glow {opacity:0; background:center/100% 100% no-repeat var(--art); filter:brightness(1.46) saturate(1.1); transition:opacity .32s}
-#item-letter .glow {background:none}
-#item-letter .glow:after {content:""; position:absolute; left:65.02%; top:35.25%; width:10.52%; height:25.72%; background:center/100% 100% url(../images/fir.webp)}
-.target:focus-visible+.glow,.target:active+.glow {opacity:.9}
+.glow {
+  --gain:1.45;
+  position:absolute; opacity:0; pointer-events:none; transition:opacity .28s;
+  -webkit-backdrop-filter:brightness(var(--gain)) saturate(1.08);
+  backdrop-filter:brightness(var(--gain)) saturate(1.08);
+}
+body:not(.day) #item-music .glow {--gain:2.1}
+#item-window .glow,#item-light .glow {--gain:1.24}
+.target:focus-visible+.glow,.target:active+.glow {opacity:1}
 @media (hover:hover) {
-  .target:hover+.glow {opacity:.96}
+  .target:hover+.glow {opacity:1}
+  .season:hover {filter:brightness(1.32) drop-shadow(0 7px 7px #130b0870)}
 }
 #bubbles,#notice {
   position:absolute; border:var(--border); border-radius:10px; color:var(--cream);
@@ -72,14 +97,14 @@ noscript {position:fixed; inset:44% auto auto 20%; background:#100d13; padding:1
   opacity:0; pointer-events:none; transition:opacity .24s,translate .24s; translate:0 5px;
 }
 #bubbles:after {content:""; position:absolute; top:100%; left:calc(50% + var(--tail,0px)); transform:translateX(-50%); border:5px solid transparent; border-top-color:#312932e0}
-#bubbles {display:flex; align-items:center; gap:10px; top:43.5%; transform:translate(-50%,-100%)}
+#bubbles {display:flex; align-items:center; gap:10px; transform:translate(-50%,-100%); z-index:2}
 #bubbles svg {color:#ffbb99; fill:#ffb48736; width:17px}
 #notice {top:14%; left:50%; transform:translateX(-50%); z-index:5}
 #notice.visible,#bubbles.visible {opacity:1; translate:0 0}
 
 /* Page furniture stays outside the scrollable photograph. */
 header,footer {position:fixed; inset-inline:0; z-index:4; display:flex; align-items:center; justify-content:space-between; pointer-events:none; text-shadow:0 2px 10px #05020b}
-header {top:0; padding:max(env(safe-area-inset-top),var(--edge)) var(--side) 6vh; background:linear-gradient(#07051099,transparent)}
+header {top:0; padding:max(env(safe-area-inset-top),var(--edge)) var(--side) 0}
 header button,footer button,footer a {pointer-events:auto}
 .brand {gap:13px; font:normal clamp(27px,2.2vw,44px)/1.2 var(--serif); letter-spacing:-.035em; filter:drop-shadow(0 1px 8px #0009)}
 .brand img {width:1.58em}
@@ -96,11 +121,11 @@ header button,footer button,footer a {pointer-events:auto}
   background:rgba(18,15,21,.4); backdrop-filter:blur(14px); transition:background .25s,border-color .25s;
 }
 .round:hover {background:#fff3dc21; border-color:#fff3dc91}
-footer {bottom:0; padding:9vh var(--side) max(env(safe-area-inset-bottom),calc(var(--edge) - 6px)); background:linear-gradient(transparent,#07050cee); font-size:14px; letter-spacing:.06em}
+footer {bottom:0; padding:0 var(--side) max(env(safe-area-inset-bottom),calc(var(--edge) - 6px)); font-size:14px; letter-spacing:.06em}
 footer button,footer a {min-height:42px; color:#f1e8e2; transition:color .2s}
 .profile {gap:9px; font:500 15px "Segoe UI",sans-serif; letter-spacing:.02em}
 .profile [data-icon=external] svg {width:14px}
-.explore {position:absolute; left:50%; transform:translateX(-50%); gap:16px; white-space:nowrap}
+.explore {gap:16px; white-space:nowrap}
 footer button:hover,footer a:hover,.climate button:hover,.brand:hover {color:var(--accent)}
 
 /* Content sits on a smoked glass reading surface. */
@@ -145,6 +170,36 @@ summary::marker {color:var(--accent); font-size:12px}
 summary small,strong small {margin-left:7px}
 .postcard {display:block; width:100%; margin-bottom:1em; border-radius:10px}
 .signature {font:italic 20px var(--serif); color:var(--accent); text-align:right}
+dialog[data-page=games] {width:min(92vw,796px)}
+.game-picker {
+  display:flex; gap:clamp(12px,3vw,32px); margin-bottom:22px;
+  font-size:14px; border-bottom:1px solid #ffedcf24;
+}
+.game-picker button {padding:8px 2px 11px; color:#c4babb; border-bottom:2px solid transparent}
+.game-picker button:hover {color:var(--cream)}
+.game-picker [aria-pressed=true] {color:var(--accent); border-color:currentColor}
+.game-panel {display:grid; grid-template-columns:41% 1fr; gap:clamp(20px,3vw,36px); align-items:center}
+.game-panel img {
+  display:block; justify-self:center; height:auto; width:auto; max-width:100%;
+  max-height:clamp(230px,calc(85dvh - 236px),420px); border-radius:13px;
+  border:1px solid #ffeacd1f; box-shadow:0 10px 32px #0003;
+}
+#content .game-panel small {font:italic 17px/1.4 var(--serif); color:var(--accent)}
+.game-panel h3 {margin:3px 0 12px; font-size:clamp(20px,2.1vw,25px); line-height:1.55}
+.game-panel p {margin:0 0 12px}
+.game-panel a {display:inline-block; margin-top:5px; font-size:14px}
+@media (max-width:650px) {
+  .game-picker {justify-content:space-between; font-size:13px; gap:6px; margin-bottom:16px}
+  .game-panel {grid-template-columns:1fr; gap:14px}
+  .game-panel img {width:min(100%,22dvh,226px); max-height:none}
+  .game-panel p {font-size:14px; line-height:1.7}
+}
+@media (max-height:680px) {
+  dialog[data-page=games] {--pad:18px; max-height:93dvh}
+  dialog[data-page=games] .bar {padding-bottom:8px}
+  .game-picker {margin-bottom:14px}
+  .game-panel p {font-size:14px; line-height:1.7}
+}
 #fretboard {display:grid; grid-template-columns:48px repeat(4,1fr); grid-auto-rows:36px; align-items:center; text-align:center}
 #fretboard span {height:100%; display:grid; place-items:center}
 #fretboard span:not(:first-child) {border-inline-end:1px solid #827470; background:linear-gradient(transparent 48%,#afa193 48%,#afa193 52%,transparent 52%)}
@@ -154,9 +209,7 @@ summary small,strong small {margin-left:7px}
 .still * {animation:none!important; transition:none!important}
 
 @media (max-aspect-ratio:1/1) {
-  #room {width:min(233vw,144dvh); height:min(88%,152vw); mask-image:linear-gradient(transparent,#000 11%,#000 92%,transparent)}
-  header {background:linear-gradient(#09070e 32%,transparent)}
-  footer {background:linear-gradient(transparent,#09070e 68%)}
+  #room {width:min(285vw, max(130dvh, calc((100dvh - 152px) * 16 / 9)))}
 }
 @media (max-width:810px),(max-height:570px) {
   :root {--edge:18px; --side:18px}
