@@ -1,28 +1,62 @@
-<!DOCTYPE html>
-<html>
-  <head>
-    <meta charset="utf-8">
-    <title>测试页面</title>
-  <link href="https://fonts.googleapis.com/css?family=Noto+Sans+SC" rel="stylesheet">
-    <link href="styles/style.css" rel="stylesheet">
-    <script src="scripts/main.js" defer></script>
-  </head>
-  <body>
-    <h1>Mozilla 酷毙了！</h1>
-    <img src="images/firefox-icon.jpg" alt="Firefox 标志：一只盘旋在地球上的火狐">
-
-    <p>Mozilla 是一个全球社区，这里聚集着来自五湖四海的</p>
-
-    <ul>
-      <li>技术人员</li>
-      <li>思考者</li>
-      <li>建造者</li>
-    </ul>
-
-    <p>我们致力于让 Internet 保持活力，保持畅通，人人皆可贡献，人人皆可创造。我们坚信：开放平台的协作对于人的发展至关重要，也决定着我们共同的未来。</p>
-
-    <p>为了达成我们共同的理想，我们遵循一系列的价值观和理念，请参阅 <a href="https://www.mozilla.org/zh-CN/about/manifesto/">Mozilla 宣言</a>。</p>
-
-    <button>切换用户</button>
-  </body>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#061e48">
+  <title>Fredy4u</title>
+  <link rel="stylesheet" href="styles/style.css">
+  <script defer src="scripts/main.js"></script>
+</head>
+<body>
+  <div class="scene" aria-hidden="true"></div>
+  <div id="snow" aria-hidden="true"></div>
+  <header>
+    <a class="logo" href="./" aria-label="Fredy4u 首页">
+      <svg viewBox="0 0 36 44" aria-hidden="true">
+        <path fill="#ffd385" stroke="none" d="m18 0 1.6 4.4 4.6.1-3.6 3 1.1 4.5L18 9.4 14.3 12l1.1-4.5-3.6-3 4.6-.1Z"/>
+        <path d="m16 13-8 10 6-1-9 9 7-1-10 9q16-4 32 0l-10-9 7 1-9-9 6 1-8-10M18 37v6"/>
+      </svg>Fredy4u
+    </a>
+    <nav aria-label="主导航">
+      <a href="./" aria-current="page">首页</a>
+      <button data-open="about">关于我</button>
+      <a href="https://github.com/Fredy4u" target="_blank" rel="noopener">GitHub
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>
+      </a>
+      <button id="weather" aria-label="飘雪" aria-pressed="true" title="暂停飘雪">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path id="axis" d="M12 1v22M9 4l3 3 3-3M9 20l3-3 3 3"/>
+          <use href="#axis" transform="rotate(60 12 12)"/><use href="#axis" transform="rotate(120 12 12)"/>
+        </svg>
+      </button>
+    </nav>
+  </header>
+  <main>
+    <h1 lang="en"><em>Merry</em> Christmas</h1>
+    <p>圣诞快乐，愿你今夜有雪，也有暖灯。</p>
+    <button class="letter" data-open="card">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>
+      拆开圣诞来信
+    </button>
+  </main>
+  <dialog id="card" aria-labelledby="greeting">
+    <form method="dialog"><button aria-label="关闭">×</button></form>
+    <small>DEC 25　✦　CHRISTMAS POST</small>
+    <h2 id="greeting">给偶然路过的你</h2>
+    <p>你看到树下那个红围巾的雪人了吗？我让它替我等一等，看看今晚谁会来。</p>
+    <p>很高兴是你。</p>
+    <p>希望这一年里，有件你花了很久去做的小事，终于有了回音。如果还没有，今晚就先把手烤暖，明天再继续。</p>
+    <p>圣诞快乐！</p>
+    <i>Fredy4u</i>
+  </dialog>
+  <dialog id="about" aria-labelledby="hello">
+    <form method="dialog"><button aria-label="关闭">×</button></form>
+    <small>ABOUT ME　✦</small>
+    <h2 id="hello">你好，我是 Fred</h2>
+    <p>研究生在读，平时写代码，研究医学影像，也喜欢琢磨怎么把 AI 做成日常能用的小工具。</p>
+    <p>离开键盘，我会练一会儿电吉他，或者钻进一款独立游戏的世界。这里是我在互联网上的小屋，欢迎来坐坐。</p>
+    <a href="https://github.com/Fredy4u" target="_blank" rel="noopener">去 GitHub 看看 ↗</a>
+  </dialog>
+</body>
 </html>
